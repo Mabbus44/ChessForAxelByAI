@@ -95,6 +95,21 @@ pub fn legal_coords(position: &Chess) -> Vec<MoveCoords> {
         .collect()
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Coord {
+    pub x: i32,
+    pub y: i32,
+}
+
+/// Give-up rows carry no square, so the latest real move is used even if a give-up came after it.
+pub fn last_moved_to(moves: &[MoveCoords]) -> Option<Coord> {
+    moves
+        .iter()
+        .rev()
+        .find(|mv| **mv != MoveCoords::GIVE_UP)
+        .map(|mv| Coord { x: mv.to_x, y: mv.to_y })
+}
+
 pub fn board(position: &Chess) -> [[Option<char>; 8]; 8] {
     let mut rows = [[None; 8]; 8];
     for (y, row) in rows.iter_mut().enumerate() {
@@ -218,6 +233,13 @@ mod tests {
         let moves = [mc(5, 1, 5, 2), mc(4, 6, 4, 4), mc(6, 1, 6, 3), mc(3, 7, 7, 3)];
         let replayed = replay(&moves).unwrap();
         assert_eq!(result_after(&replayed.position), Some(Winner::Black));
+    }
+
+    #[test]
+    fn last_moved_to_skips_give_up_row() {
+        let moves = [mc(4, 1, 4, 3), mc(4, 6, 4, 4), MoveCoords::GIVE_UP];
+        assert_eq!(last_moved_to(&moves), Some(Coord { x: 4, y: 4 }));
+        assert_eq!(last_moved_to(&[]), None);
     }
 
     #[test]

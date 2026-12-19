@@ -38,6 +38,7 @@ struct GameStateResponse {
     side_to_move: Option<&'static str>,
     board: [[Option<char>; 8]; 8],
     legal_moves: Vec<MoveCoords>,
+    last_moved_to: Option<chess::Coord>,
     captured_by_axel: Vec<char>,
     captured_by_opponent: Vec<char>,
 }
@@ -233,6 +234,7 @@ async fn build_state(conn: &mut PgConnection) -> AppResult<GameStateResponse> {
             side_to_move: None,
             board: chess::board(&Chess::default()),
             legal_moves: vec![],
+            last_moved_to: None,
             captured_by_axel: vec![],
             captured_by_opponent: vec![],
         });
@@ -265,6 +267,7 @@ async fn build_state(conn: &mut PgConnection) -> AppResult<GameStateResponse> {
         side_to_move,
         board: chess::board(&replay.position),
         legal_moves,
+        last_moved_to: chess::last_moved_to(&moves),
         captured_by_axel,
         captured_by_opponent,
     })

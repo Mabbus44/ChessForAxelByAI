@@ -193,6 +193,7 @@ export default function App() {
           board={state.board}
           flipped={myColor === 'black'}
           selected={selected}
+          lastMovedTo={state.last_moved_to}
           targets={targets}
           onSquareClick={onSquareClick}
           active={myTurn}

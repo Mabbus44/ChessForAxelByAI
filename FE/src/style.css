@@ -148,6 +148,14 @@ button.danger {
   background: #b58863;
 }
 
+.square.light.last-move {
+  background: #cdd26a;
+}
+
+.square.dark.last-move {
+  background: #aaa23a;
+}
+
 .square.selected {
   box-shadow: inset 0 0 0 4px #f6f669;
 }

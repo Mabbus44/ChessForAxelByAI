@@ -17,6 +17,7 @@ export interface GameState {
   /** board[y][x], y = 0 is rank 1. Uppercase = white piece, lowercase = black piece. */
   board: (string | null)[][];
   legal_moves: MoveCoords[];
+  last_moved_to: { x: number; y: number } | null;
   captured_by_axel: string[];
   captured_by_opponent: string[];
 }
