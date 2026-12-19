@@ -13,9 +13,10 @@ interface BoardProps {
   selected: { x: number; y: number } | null;
   targets: Set<string>;
   onSquareClick: (x: number, y: number) => void;
+  active: boolean;
 }
 
-export function Board({ board, flipped, selected, targets, onSquareClick }: BoardProps) {
+export function Board({ board, flipped, selected, targets, onSquareClick, active }: BoardProps) {
   const squares = [];
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
@@ -36,5 +37,5 @@ export function Board({ board, flipped, selected, targets, onSquareClick }: Boar
       );
     }
   }
-  return <div className="board">{squares}</div>;
+  return <div className={active ? 'board active' : 'board'}>{squares}</div>;
 }

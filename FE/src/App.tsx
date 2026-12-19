@@ -67,11 +67,25 @@ export default function App() {
     }
   }, [sendToPasswordScreen]);
 
+  const gameId = state?.game_id ?? 0;
+  const moveCount = state?.move_count ?? 0;
+
   useEffect(() => {
     if (stage !== 'game') return;
-    const interval = setInterval(refresh, POLL_INTERVAL_MS);
+    const interval = setInterval(async () => {
+      try {
+        const { moved_on } = await api.movedOn(gameId, moveCount);
+        if (moved_on) await refresh();
+      } catch (caught) {
+        if (caught instanceof UnauthorizedError) {
+          sendToPasswordScreen('Wrong password');
+        } else {
+          setError(errorMessage(caught));
+        }
+      }
+    }, POLL_INTERVAL_MS);
     return () => clearInterval(interval);
-  }, [stage, refresh]);
+  }, [stage, refresh, sendToPasswordScreen, gameId, moveCount]);
 
   useEffect(() => {
     if (!myTurn) setSelected(null);
@@ -173,33 +187,43 @@ export default function App() {
 
   return (
     <div className="game">
-      <header>
-        <span>{isAxel ? 'You are Axel' : 'You are the opponent'}</span>
-        <button className="link" onClick={changeIdentity}>
-          Change who I am
-        </button>
-      </header>
+      <div className="game-main">
+        {panel(isAxel ? 'Opponent' : 'Axel', opponentColor, capturedByOther)}
+        <Board
+          board={state.board}
+          flipped={myColor === 'black'}
+          selected={selected}
+          targets={targets}
+          onSquareClick={onSquareClick}
+          active={myTurn}
+        />
+        {panel(isAxel ? 'Axel' : 'Opponent', myColor, capturedByMe)}
+      </div>
 
-      {panel(isAxel ? 'Opponent' : 'Axel', opponentColor, capturedByOther)}
-      <Board
-        board={state.board}
-        flipped={myColor === 'black'}
-        selected={selected}
-        targets={targets}
-        onSquareClick={onSquareClick}
-      />
-      {panel(isAxel ? 'Axel' : 'Opponent', myColor, capturedByMe)}
+      <aside className="game-side">
+        <div className="identity">
+          <span>{isAxel ? 'You are Axel' : 'You are the opponent'}</span>
+          <button className="link" onClick={changeIdentity}>
+            Change who I am
+          </button>
+        </div>
 
-      <p className="status">{statusText}</p>
-      {error && <p className="error">{error}</p>}
+        <p className={myTurn ? 'status your-turn' : 'status'}>{statusText}</p>
+        {error && <p className="error">{error}</p>}
 
-      {state.status === 'none' && isAxel && <ColorPicker disabled={busy} onPick={(color) => run(() => api.startGame(color))} />}
+        {state.status === 'none' && isAxel && (
+          <section className="start-game">
+            <h2>Start a new game</h2>
+            <ColorPicker disabled={busy} onPick={(color) => run(() => api.startGame(color))} />
+          </section>
+        )}
 
-      {state.status === 'playing' && (
-        <button className="danger" disabled={!myTurn || busy} onClick={giveUp}>
-          Give up
-        </button>
-      )}
+        {state.status === 'playing' && (
+          <button className="danger" disabled={!myTurn || busy} onClick={giveUp}>
+            Give up
+          </button>
+        )}
+      </aside>
 
       {state.status === 'over' && (
         <div className="overlay">

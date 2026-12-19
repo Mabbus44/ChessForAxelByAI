@@ -8,6 +8,8 @@ export interface MoveCoords {
 }
 
 export interface GameState {
+  game_id: number;
+  move_count: number;
   status: 'none' | 'playing' | 'over';
   axel_color: Color | null;
   winner: 'white' | 'black' | 'draw' | null;
@@ -25,7 +27,7 @@ export class UnauthorizedError extends Error {
   }
 }
 
-async function request(method: 'GET' | 'POST', path: string, body?: unknown): Promise<GameState> {
+async function request<T = GameState>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
   const response = await fetch(path, {
     method,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
@@ -38,11 +40,13 @@ async function request(method: 'GET' | 'POST', path: string, body?: unknown): Pr
   if (!response.ok) {
     throw new Error(data.error ?? `Request failed (${response.status})`);
   }
-  return data as GameState;
+  return data as T;
 }
 
 export const api = {
   state: () => request('GET', '/state'),
+  movedOn: (gameId: number, moveCount: number) =>
+    request<{ moved_on: boolean }>('GET', `/has_moved_on?game_id=${gameId}&move_no=${moveCount}`),
   startGame: (axelColor: Color) => request('POST', '/start_game', { axel_color: axelColor }),
   move: (move: MoveCoords) => request('POST', '/move', move),
   giveUp: () => request('POST', '/give_up')
